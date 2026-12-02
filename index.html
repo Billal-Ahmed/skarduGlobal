@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkarduGlobal | Software, Mobile Apps & Digital Media Agency</title>
+    <meta name="description" content="We build scalable mobile apps, modern websites, and high-impact video content for global brands.">
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#070b14',
+                            900: '#0d1424',
+                            800: '#162038',
+                        },
+                        brand: {
+                            cyan: '#22d3ee',
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(13, 20, 36, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card:hover {
+            border-color: rgba(34, 211, 238, 0.4);
+            box-shadow: 0 10px 40px -10px rgba(34, 211, 238, 0.15);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 50%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body x-data="agencyApp()" class="antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Three.js Interactive Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Ambient Glow Orbs -->
+    <div class="fixed top-[-10%] left-[-10%] w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-96 h-96 bg-purple-600/10 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+
+    <!-- Navigation -->
+    <header class="fixed top-0 w-full z-50 glass border-b border-white/5 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-blue-500 to-cyan-400 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-dark-950 rounded-[10px] flex items-center justify-center">
+                            <!-- Custom Mountain + Orbit SVG Icon -->
+                            <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-9 4 6 3-4 5 7H3z" />
+                                <circle cx="12" cy="12" r="10" stroke-opacity="0.35" stroke-dasharray="3 3" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight text-white">Skardu<span class="text-cyan-400">Global</span></span>
+                        <span class="block text-[9px] uppercase tracking-[0.2em] text-slate-400 -mt-1">Software & Digital</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-300">
+                    <a href="#services" class="hover:text-cyan-400 transition-colors">Services</a>
+                    <a href="#work" class="hover:text-cyan-400 transition-colors">Our Work</a>
+                    <a href="#process" class="hover:text-cyan-400 transition-colors">Process</a>
+                    <a href="#about" class="hover:text-cyan-400 transition-colors">Why Us</a>
+                </nav>
+
+                <!-- CTA Button -->
+                <div class="hidden md:flex items-center gap-4">
+                    <button @click="contactModal = true" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5">
+                        Start a Project
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button @click="mobileMenu = !mobileMenu" class="md:hidden text-slate-300 hover:text-white p-2">
+                    <svg x-show="!mobileMenu" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg x-show="mobileMenu" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div x-show="mobileMenu" x-cloak x-transition class="md:hidden glass border-t border-white/10 px-4 pt-4 pb-6 space-y-3">
+            <a @click="mobileMenu = false" href="#services" class="block py-2 text-slate-300 hover:text-cyan-400">Services</a>
+            <a @click="mobileMenu = false" href="#work" class="block py-2 text-slate-300 hover:text-cyan-400">Our Work</a>
+            <a @click="mobileMenu = false" href="#process" class="block py-2 text-slate-300 hover:text-cyan-400">Process</a>
+            <a @click="mobileMenu = false" href="#about" class="block py-2 text-slate-300 hover:text-cyan-400">Why Us</a>
+            <button @click="mobileMenu = false; contactModal = true" class="w-full mt-2 py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-semibold text-sm">
+                Start a Project
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto w-full">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass border border-cyan-500/30 text-cyan-300 text-xs font-medium mb-6">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    Now Accepting Q4 / 2026 Client Projects
+                </div>
+                
+                <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
+                    Where Software Engineering Meets <span class="text-gradient">Creative Storytelling.</span>
+                </h1>
+                
+                <p class="text-lg sm:text-xl text-slate-300/90 leading-relaxed mb-10 max-w-2xl">
+                    We help startups and ambitious brands build scalable mobile apps, high-converting websites, and scroll-stopping video content—delivered directly by a dedicated founder-led team.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button @click="contactModal = true" class="px-8 py-4 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-slate-950 font-bold text-base shadow-xl shadow-cyan-500/25 transition-all transform hover:-translate-y-0.5 text-center">
+                        Book a Free Discovery Call
+                    </button>
+                    <a href="#work" class="px-8 py-4 rounded-xl glass hover:bg-white/10 text-white font-semibold text-base border border-white/15 transition-all text-center">
+                        Explore Our Capabilities
+                    </a>
+                </div>
+
+                <!-- Quick Trust Strip -->
+                <div class="mt-14 pt-8 border-t border-white/10 grid grid-cols-3 gap-6 max-w-lg">
+                    <div>
+                        <p class="font-display text-2xl sm:text-3xl font-bold text-white">100%</p>
+                        <p class="text-xs text-slate-400 mt-1">Founder-Led Delivery</p>
+                    </div>
+                    <div>
+                        <p class="font-display text-2xl sm:text-3xl font-bold text-cyan-400">24/7</p>
+                        <p class="text-xs text-slate-400 mt-1">Global Timezone Sync</p>
+                    </div>
+                    <div>
+                        <p class="font-display text-2xl sm:text-3xl font-bold text-white">End-to-End</p>
+                        <p class="text-xs text-slate-400 mt-1">Code, Design & Video</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-cyan-400 font-semibold text-sm uppercase tracking-wider">What We Build</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 mb-4">Digital Solutions Built to Scale</h2>
+                <p class="text-slate-400">From writing clean production code to editing high-retention brand videos, we cover every touchpoint of your digital presence.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="glass glass-card rounded-2xl p-7 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-3">Mobile App Development</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">Native & cross-platform iOS and Android applications engineered with Flutter and React Native for smooth performance.</p>
+                    <ul class="text-xs text-slate-300 space-y-1.5 border-t border-white/10 pt-4">
+                        <li>• iOS & Android Deployment</li>
+                        <li>• API & Cloud Integration</li>
+                        <li>• MVP Startup Builds</li>
+                    </ul>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass glass-card rounded-2xl p-7 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-3">Web & Custom Software</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">Fast, responsive web apps, SaaS platforms, and modern business websites built with React, Next.js, and Node.</p>
+                    <ul class="text-xs text-slate-300 space-y-1.5 border-t border-white/10 pt-4">
+                        <li>• Full-Stack Web Apps</li>
+                        <li>• E-Commerce & Landing Pages</li>
+                        <li>• Custom Admin Dashboards</li>
+                    </ul>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass glass-card rounded-2xl p-7 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-3">Video Editing & Media</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">High-retention post-production for YouTube creators, short-form social reels, product launches, and brand promos.</p>
+                    <ul class="text-xs text-slate-300 space-y-1.5 border-t border-white/10 pt-4">
+                        <li>• YouTube & Documentary Cuts</li>
+                        <li>• Reels / TikTok Retention Edits</li>
+                        <li>• Motion Graphics & Sound Design</li>
+                    </ul>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="glass glass-card rounded-2xl p-7 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-white mb-3">UI/UX & Brand Identity</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">User-centric interface prototypes and cohesive visual identities designed to turn casual visitors into loyal users.</p>
+                    <ul class="text-xs text-slate-300 space-y-1.5 border-t border-white/10 pt-4">
+                        <li>• Interactive Figma Prototypes</li>
+                        <li>• Design Systems & Wireframes</li>
+                        <li>• Brand Guidelines</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Portfolio / Capabilities Showcase (Powered by Alpine.js) -->
+    <section id="work" class="py-24 px-4 sm:px-6 lg:px-8 bg-dark-900/40 border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="text-cyan-400 font-semibold text-sm uppercase tracking-wider">Featured Showcase</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2">Solutions We Deliver</h2>
+                </div>
+
+                <!-- Alpine Filter Tabs -->
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="tab in ['All', 'Mobile Apps', 'Web & SaaS', 'Video Production']" :key="tab">
+                        <button 
+                            @click="activeTab = tab"
+                            :class="activeTab === tab ? 'bg-cyan-500 text-slate-950 font-semibold shadow-lg shadow-cyan-500/20' : 'glass text-slate-300 hover:text-white'"
+                            class="px-4 py-2 rounded-lg text-sm transition-all"
+                            x-text="tab">
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Filtered Grid -->
+            <div class="grid md:grid-cols-3 gap-8">
+                <template x-for="project in filteredProjects" :key="project.title">
+                    <div class="glass rounded-2xl overflow-hidden group border border-white/10 hover:border-cyan-500/40 transition-all flex flex-col">
+                        <!-- Visual Preview Banner -->
+                        <div class="h-48 relative overflow-hidden flex items-center justify-center p-6" :class="project.gradient">
+                            <div class="absolute inset-0 bg-dark-950/30 group-hover:bg-transparent transition-colors"></div>
+                            <span class="relative z-10 font-display font-bold text-xl text-white tracking-tight text-center drop-shadow-md" x-text="project.mockupLabel"></span>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-dark-950/80 text-cyan-300 text-xs font-medium backdrop-blur-md" x-text="project.category"></span>
+                        </div>
+                        
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors" x-text="project.title"></h3>
+                                <p class="text-slate-400 text-sm leading-relaxed mb-4" x-text="project.desc"></p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+                                <template x-for="tag in project.tags" :key="tag">
+                                    <span class="text-[11px] px-2.5 py-1 rounded bg-white/5 text-slate-300" x-text="tag"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- How We Work (Process) -->
+    <section id="process" class="py-24 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-cyan-400 font-semibold text-sm uppercase tracking-wider">Agile Workflow</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold mt-2 mb-4">From Idea to Launch in 4 Steps</h2>
+                <p class="text-slate-400">No agency bloat or endless delays. You collaborate directly with our co-founders and core builders.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass rounded-2xl p-6 relative">
+                    <span class="font-display text-4xl font-extrabold text-cyan-500/20 absolute top-4 right-5">01</span>
+                    <h3 class="font-display text-lg font-bold text-white mb-2 mt-2">Discovery & Scope</h3>
+                    <p class="text-slate-400 text-sm">We map out your exact features, timeline, and deliverables with clear milestone pricing.</p>
+                </div>
+                <div class="glass rounded-2xl p-6 relative">
+                    <span class="font-display text-4xl font-extrabold text-blue-500/20 absolute top-4 right-5">02</span>
+                    <h3 class="font-display text-lg font-bold text-white mb-2 mt-2">UI/UX & Storyboard</h3>
+                    <p class="text-slate-400 text-sm">Interactive Figma wireframes or video storyboards so you see the vision before production begins.</p>
+                </div>
+                <div class="glass rounded-2xl p-6 relative">
+                    <span class="font-display text-4xl font-extrabold text-purple-500/20 absolute top-4 right-5">03</span>
+                    <h3 class="font-display text-lg font-bold text-white mb-2 mt-2">Agile Build & Edits</h3>
+                    <p class="text-slate-400 text-sm">Weekly sprint demos and rapid feedback loops keep your app, site, or video moving fast.</p>
+                </div>
+                <div class="glass rounded-2xl p-6 relative">
+                    <span class="font-display text-4xl font-extrabold text-emerald-500/20 absolute top-4 right-5">04</span>
+                    <h3 class="font-display text-lg font-bold text-white mb-2 mt-2">Launch & Support</h3>
+                    <p class="text-slate-400 text-sm">Smooth deployment to App Stores, cloud servers, or social channels—plus post-launch care.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us / CTA Banner -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto rounded-3xl bg-gradient-to-r from-cyan-950/80 via-dark-800 to-purple-950/80 border border-cyan-500/30 p-8 sm:p-14 text-center relative overflow-hidden shadow-2xl">
+            <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mb-5">
+                Ready to Build Your Next Big Project?
+            </h2>
+            <p class="text-slate-300 text-lg max-w-2xl mx-auto mb-8">
+                Whether you're launching a startup MVP, upgrading your web presence, or scaling your video content, SkarduGlobal is ready to execute.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button @click="contactModal = true" class="px-8 py-4 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-base shadow-lg shadow-cyan-500/25 transition-all">
+                    Get a Free Quote Today
+                </button>
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener" class="px-8 py-4 rounded-xl glass hover:bg-white/10 text-white font-semibold text-base transition-all">
+                    Connect on LinkedIn
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 px-4 sm:px-6 lg:px-8 bg-dark-950/80">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2.5">
+                <span class="font-display font-extrabold text-lg text-white">Skardu<span class="text-cyan-400">Global</span></span>
+                <span class="text-slate-500 text-sm">| Software & Digital Services</span>
+            </div>
+            <p class="text-slate-500 text-sm">
+                &copy; <span x-text="new Date().getFullYear()"></span> SkarduGlobal. Built for global innovators.
+            </p>
+            <div class="flex gap-6 text-sm text-slate-400">
+                <a href="https://www.linkedin.com" target="_blank" class="hover:text-cyan-400 transition-colors">LinkedIn</a>
+                <a href="https://github.com" target="_blank" class="hover:text-cyan-400 transition-colors">GitHub</a>
+                <button @click="contactModal = true" class="hover:text-cyan-400 transition-colors">Contact</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Contact Modal (Alpine.js) -->
+    <div x-show="contactModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" x-transition.opacity>
+        <div @click.away="contactModal = false" class="glass bg-dark-900 border border-cyan-500/30 rounded-2xl max-w-lg w-full p-6 sm:p-8 relative shadow-2xl">
+            <button @click="contactModal = false" class="absolute top-5 right-5 text-slate-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div x-show="!formSubmitted">
+                <h3 class="font-display text-2xl font-bold text-white mb-1">Let's Discuss Your Project</h3>
+                <p class="text-slate-400 text-sm mb-6">Tell us what you need and a co-founder will reply within 12 hours.</p>
+
+                <form @submit.prevent="submitForm" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Your Name</label>
+                        <input type="text" x-model="form.name" required placeholder="Alex Morgan" class="w-full px-4 py-2.5 rounded-lg bg-dark-950 border border-white/15 text-white text-sm focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+                        <input type="email" x-model="form.email" required placeholder="alex@company.com" class="w-full px-4 py-2.5 rounded-lg bg-dark-950 border border-white/15 text-white text-sm focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Service Needed</label>
+                        <select x-model="form.service" class="w-full px-4 py-2.5 rounded-lg bg-dark-950 border border-white/15 text-white text-sm focus:outline-none focus:border-cyan-400">
+                            <option>Mobile App Development (iOS / Android)</option>
+                            <option>Website / Web Application</option>
+                            <option>Video Editing & Post-Production</option>
+                            <option>UI/UX Design</option>
+                            <option>Multiple Services / Full Package</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Project Details</label>
+                        <textarea x-model="form.message" rows="3" required placeholder="Briefly describe your idea, timeline, or goals..." class="w-full px-4 py-2.5 rounded-lg bg-dark-950 border border-white/15 text-white text-sm focus:outline-none focus:border-cyan-400"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all">
+                        Send Inquiry
+                    </button>
+                </form>
+            </div>
+
+            <!-- Success State -->
+            <div x-show="formSubmitted" x-cloak class="text-center py-8">
+                <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <h4 class="font-display text-2xl font-bold text-white mb-2">Message Received!</h4>
+                <p class="text-slate-400 text-sm mb-6">Thanks, <span class="text-white font-medium" x-text="form.name"></span>. Our team at SkarduGlobal will get back to you shortly.</p>
+                <button @click="contactModal = false; formSubmitted = false" class="px-6 py-2.5 rounded-lg glass text-white text-sm hover:bg-white/10">Close Window</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alpine.js Application Logic -->
+    <script>
+        function agencyApp() {
+            return {
+                mobileMenu: false,
+                contactModal: false,
+                formSubmitted: false,
+                activeTab: 'All',
+                form: {
+                    name: '',
+                    email: '',
+                    service: 'Mobile App Development (iOS / Android)',
+                    message: ''
+                },
+                projects: [
+                    {
+                        title: 'FinTrack Cross-Platform App',
+                        category: 'Mobile Apps',
+                        mockupLabel: 'iOS & Android Fintech UI',
+                        gradient: 'bg-gradient-to-br from-cyan-600/40 to-blue-900/60',
+                        desc: 'Real-time expense tracking, biometric authentication, and instant analytics built for iOS and Android.',
+                        tags: ['Flutter', 'Firebase', 'REST API']
+                    },
+                    {
+                        title: 'NexusAI SaaS Web Platform',
+                        category: 'Web & SaaS',
+                        mockupLabel: 'Modern Cloud Dashboard',
+                        gradient: 'bg-gradient-to-br from-blue-600/40 to-purple-900/60',
+                        desc: 'High-converting SaaS landing page and customer analytics portal with sub-second page loads.',
+                        tags: ['React', 'Tailwind CSS', 'Node.js']
+                    },
+                    {
+                        title: 'Creator Growth Documentary Series',
+                        category: 'Video Production',
+                        mockupLabel: '4K Retention Edit + VFX',
+                        gradient: 'bg-gradient-to-br from-purple-600/40 to-pink-900/60',
+                        desc: 'Dynamic storytelling, custom motion graphics, color grading, and sound design that boosted watch time by 45%.',
+                        tags: ['Premiere Pro', 'After Effects', 'Sound Design']
+                    }
+                ],
+                get filteredProjects() {
+                    if (this.activeTab === 'All') return this.projects;
+                    return this.projects.filter(p => p.category === this.activeTab);
+                },
+                submitForm() {
+                    // Since GitHub Pages is static hosting, you can connect Formspree/Web3Forms here later,
+                    // or open the user's default mail client directly as a fallback:
+                    const subject = encodeURIComponent(`Project Inquiry: ${this.form.service}`);
+                    const body = encodeURIComponent(`Name: ${this.form.name}\nEmail: ${this.form.email}\n\n${this.form.message}`);
+                    window.open(`mailto:contact@skarduglobal.com?subject=${subject}&body=${body}`, '_blank');
+                    this.formSubmitted = true;
+                }
+            }
+        }
+
+        // Three.js Interactive 3D Digital Globe & Starfield
+        (function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 18;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Group positioned to the right on desktop to balance hero text
+            const globeGroup = new THREE.Group();
+            globeGroup.position.x = window.innerWidth > 768 ? 5.5 : 0;
+            globeGroup.position.y = window.innerWidth > 768 ? 0.5 : 2;
+            scene.add(globeGroup);
+
+            // 1. Wireframe Icosahedron (Represents Global Network & Geometric Mountain Peaks)
+            const geo = new THREE.IcosahedronGeometry(6.2, 2);
+            const wireMat = new THREE.MeshBasicMaterial({
+                color: 0x22d3ee,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.16
+            });
+            const wireMesh = new THREE.Mesh(geo, wireMat);
+            globeGroup.add(wireMesh);
+
+            // 2. Inner Core Geometry
+            const innerGeo = new THREE.OctahedronGeometry(4.2, 1);
+            const innerMat = new THREE.MeshBasicMaterial({
+                color: 0x8b5cf6,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.12
+            });
+            const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+            globeGroup.add(innerMesh);
+
+            // 3. Orbital Ring (Matching the SkarduGlobal Logo)
+            const ringGeo = new THREE.RingGeometry(7.6, 7.68, 64);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.35
+            });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.rotation.x = Math.PI / 2.6;
+            ringMesh.rotation.y = -Math.PI / 6;
+            globeGroup.add(ringMesh);
+
+            // 4. Floating Network Nodes / Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particleCount = 180;
+            const posArray = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 35;
+            }
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.08,
+                color: 0x22d3ee,
+                transparent: true,
+                opacity: 0.6
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Subtle Mouse Parallax
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) - 0.5;
+                mouseY = (event.clientY / window.innerHeight) - 0.5;
+            });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                wireMesh.rotation.y += 0.0022;
+                wireMesh.rotation.x += 0.0008;
+                innerMesh.rotation.y -= 0.003;
+                particlesMesh.rotation.y += 0.0005;
+
+                // Smooth mouse follow
+                globeGroup.rotation.y += (mouseX * 0.5 - globeGroup.rotation.y) * 0.05;
+                globeGroup.rotation.x += (mouseY * 0.3 - globeGroup.rotation.x) * 0.05;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Responsive Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                globeGroup.position.x = window.innerWidth > 768 ? 5.5 : 0;
+            });
+        })();
+    </script>
+</body>
+</html>
